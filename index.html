@@ -614,26 +614,26 @@ function hmOpen(){if(document.getElementById("hm-menu")){hmClose();return}
   var b=document.getElementById("hcalc"),r=b.getBoundingClientRect();b.setAttribute("aria-expanded","true");
   var bd=h("div",{id:"hm-bd",class:"hm-bd",onclick:hmClose}),m=h("div",{id:"hm-menu",class:"hm-menu",role:"menu"});
   m.style.top=Math.round(r.bottom+8)+"px";m.style.right=Math.max(8,Math.round(window.innerWidth-r.right))+"px";
-  [["Calcul palette",HM_CALC,pcOpen],["Feuilles palettes",HM_PRINT,psOpen]].forEach(function(it){
+  [["Calcul palette",HM_CALC,pcOpen],["Fiches palettes",HM_PRINT,psOpen]].forEach(function(it){
     var bt=h("button",{role:"menuitem",onclick:function(){hmClose();it[2]()}});var ic=document.createElementNS("http://www.w3.org/2000/svg","svg");ic.setAttribute("viewBox","0 0 24 24");ic.setAttribute("aria-hidden","true");ic.innerHTML=it[1];
     bt.append(ic,h("span",{text:it[0]}));m.append(bt)});
   document.body.append(bd,m)}
 var PS={sel:{},n:{}};
-function psOpen(){PS={sel:{},n:{}};var bd=document.getElementById("ps-bd");if(!bd){bd=h("div",{id:"ps-bd",class:"pc-bd",onclick:psClose});document.body.append(bd,h("div",{id:"ps-sheet",class:"pc-sheet",role:"dialog","aria-label":"Feuilles palettes"}))}
+function psOpen(){PS={sel:{},n:{}};var bd=document.getElementById("ps-bd");if(!bd){bd=h("div",{id:"ps-bd",class:"pc-bd",onclick:psClose});document.body.append(bd,h("div",{id:"ps-sheet",class:"pc-sheet",role:"dialog","aria-label":"Fiches palettes"}))}
   bd.hidden=false;document.getElementById("ps-sheet").hidden=false;document.body.classList.add("pc-on");psRender()}
 function psClose(){var bd=document.getElementById("ps-bd"),sh=document.getElementById("ps-sheet");if(bd)bd.hidden=true;if(sh)sh.hidden=true;document.body.classList.remove("pc-on")}
 function psAuto(c,p){var col=c.stock[p.id]||0;return col>1e-9?Math.ceil(col/perPal(p)-1e-9):0}
 function psRender(){var sh=document.getElementById("ps-sheet");if(!sh)return;var c=compute();sh.textContent="";
-  sh.append(h("div",{class:"pc-head"},h("strong",{text:"Feuilles palettes"}),h("button",{class:"pc-x","aria-label":"Fermer",onclick:psClose},"✕")));
-  sh.append(h("p",{class:"small muted",text:"Cochez les références : une feuille A4 par palette, avec le logo et la référence. Le nombre de palettes est calculé sur le stock (160 colis par palette, palette entamée comprise) et reste modifiable."}));
+  sh.append(h("div",{class:"pc-head"},h("strong",{text:"Fiches palettes"}),h("button",{class:"pc-x","aria-label":"Fermer",onclick:psClose},"✕")));
+  sh.append(h("p",{class:"small muted",text:"Cochez les références : une fiche A4 par palette, avec le logo et la référence. Le nombre de palettes est calculé sur le stock (160 colis par palette, palette entamée comprise) et reste modifiable."}));
   var foot=h("div",{class:"ps-foot"});
   function tot(){var t=0,r=0;S.products.forEach(function(p){if(PS.sel[p.id]){var n=parseInt(PS.n[p.id],10)||0;if(n>0){t+=n;r++}}});return [t,r]}
   function upd(){var T=tot();foot.textContent="";
-    foot.append(h("div",{class:"num",style:"font-weight:700;text-align:center",text:T[0]?T[0]+" feuille"+(T[0]>1?"s":"")+" · "+T[1]+" référence"+(T[1]>1?"s":""):"Aucune référence sélectionnée"}));
+    foot.append(h("div",{class:"num",style:"font-weight:700;text-align:center",text:T[0]?T[0]+" fiche"+(T[0]>1?"s":"")+" · "+T[1]+" référence"+(T[1]>1?"s":""):"Aucune référence sélectionnée"}));
     foot.append(h("button",{class:"btn-main",onclick:function(e){var T=tot();if(!T[0]){toast("Sélectionnez au moins une référence avec un nombre de palettes");return}
-      if(T[0]>200){toast("200 feuilles maximum par impression");return}
+      if(T[0]>200){toast("200 fiches maximum par impression");return}
       var sheets=[];S.products.forEach(function(p){var n=parseInt(PS.n[p.id],10)||0;if(PS.sel[p.id]&&n>0)sheets.push({txt:p.name.toUpperCase(),n:n})});
-      printOrder({mk:stockPalPdf,sheets:sheets,created:Date.now(),fname:"Feuilles palettes stock"},e.currentTarget)}},"Imprimer les feuilles palettes (A4)"))}
+      printOrder({mk:stockPalPdf,sheets:sheets,created:Date.now(),fname:"Fiches palettes stock"},e.currentTarget)}},"Imprimer les fiches palettes (A4)"))}
   families().forEach(function(f){var list=S.products.filter(function(p){return famOf(p)===f}).sort(function(x,y){return (x.order||0)-(y.order||0)});if(!list.length)return;
     sh.append(h("p",{class:"ps-fam",text:f}));
     list.forEach(function(p){if(PS.n[p.id]==null)PS.n[p.id]=String(psAuto(c,p));
@@ -1307,7 +1307,7 @@ function vPrep(c){
         h("span",{class:"small muted",text:"Calcul automatique : "+auto+" palette"+(auto>1?"s":"")+" (160 colis par palette). Modifiable."}),
         h("button",{class:"btn-print",onclick:function(e){var cl=cIn.value.trim().toUpperCase(),nb=Math.round(num(pIn.value));
           if(!cl){toast("Renseignez le nom du client");cIn.focus();return}if(!(nb>0)){toast("Renseignez le nombre de palettes");pIn.focus();return}
-          printOrder({mk:palPdf,client:cl,pal:Math.min(nb,50),created:Date.now(),fname:"Feuilles palettes "+cl.replace(/[\\/:*?"<>|]/g,"-")},e.currentTarget)}},"Imprimer les feuilles palettes (A4)"))}
+          printOrder({mk:palPdf,client:cl,pal:Math.min(nb,50),created:Date.now(),fname:"Fiche client "+cl.replace(/[\\/:*?"<>|]/g,"-")},e.currentTarget)}},"Imprimer les fiches client (A4)"))}
     if(shipped)return box;
     if(S.prepPending&&S.prepPending.id===o.id){var sh=S.prepPending.act==="ship";
       box.append(h("strong",{text:sh?"Expédier la commande n°"+o.num+" ?":"Annuler la commande n°"+o.num+" ?"}),

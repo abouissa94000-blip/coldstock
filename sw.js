@@ -1,5 +1,5 @@
 /* ColdStock : l'appli s'ouvre sans réseau. Les données hors ligne sont gérées par Firebase (file d'attente envoyée au retour du réseau). */
-const CACHE="coldstock-v24";            /* écran de l'appli : renouvelé à chaque mise à jour */
+const CACHE="coldstock-v25";            /* écran de l'appli : renouvelé à chaque mise à jour */
 const LIBS="coldstock-libs-1";         /* bibliothèques : conservées d'une mise à jour à l'autre */
 const SHELL=["./","index.html","config.js","manifest.json","icon-180.png","icon-192.png","icon-512.png"];
 const LIB_URLS=[

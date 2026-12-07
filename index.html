@@ -879,8 +879,7 @@ function vMatin(c){
     var today=new Date(),mon=new Date(today.getFullYear(),today.getMonth(),today.getDate()-((today.getDay()+6)%7)+(today.getDay()===6||today.getDay()===0?7:0));
     var wl=["*Étiquettes à éditer* – "+today.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}),
       "📅 *Date sur les étiquettes : "+mon.toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"})+"*"+(today.getDay()===6||today.getDay()===0?" (week-end : lundi de la semaine prochaine)":" (lundi de la semaine)"),""];
-    rows.forEach(function(r){wl.push("*"+r[0]+"* : "+n(r[5])+" pièce"+(r[5]>1?"s":"")+" ("+(r[3]?n(r[3])+" colis":"")+(r[3]&&r[4]?" + ":"")+(r[4]?n(r[4])+" pièce"+(r[4]>1?"s":""):"")+")");
-      wl.push("   "+n(r[1])+" étiq. DLC · "+n(r[2])+" étiq. pro à pro")});
+    rows.forEach(function(r){wl.push("*"+r[0]+"* : "+n(r[1])+" étiq. DLC"+(r[2]?" · "+n(r[2])+" étiq. pro à pro":""))});
     if(count){share.href="https://wa.me/?text="+encodeURIComponent(wl.join("\n"));share.removeAttribute("aria-disabled")}else{share.href="#";share.setAttribute("aria-disabled","true")}
     if(rzBtn)rzBtn.disabled=!S.products.some(function(p){return M[p.id]&&num(M[p.id].pcs)>0});
   }

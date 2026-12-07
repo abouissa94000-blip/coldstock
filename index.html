@@ -615,10 +615,30 @@ function hmOpen(){if(document.getElementById("hm-menu")){hmClose();return}
   var b=document.getElementById("hcalc"),r=b.getBoundingClientRect();b.setAttribute("aria-expanded","true");
   var bd=h("div",{id:"hm-bd",class:"hm-bd",onclick:hmClose}),m=h("div",{id:"hm-menu",class:"hm-menu",role:"menu"});
   m.style.top=Math.round(r.bottom+8)+"px";m.style.right=Math.max(8,Math.round(window.innerWidth-r.right))+"px";
-  [["Calcul palette",HM_CALC,pcOpen],["Fiches palettes",HM_PRINT,psOpen]].forEach(function(it){
+  [["Calcul palette",HM_CALC,pcOpen],["Fiches palettes",HM_PRINT,psOpen],["Fiche client",HM_CLIENT,fcOpen]].forEach(function(it){
     var bt=h("button",{role:"menuitem",onclick:function(){hmClose();it[2]()}});var ic=document.createElementNS("http://www.w3.org/2000/svg","svg");ic.setAttribute("viewBox","0 0 24 24");ic.setAttribute("aria-hidden","true");ic.innerHTML=it[1];
     bt.append(ic,h("span",{text:it[0]}));m.append(bt)});
   document.body.append(bd,m)}
+var HM_CLIENT='<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><circle cx="12" cy="13" r="2"/><path d="M8.5 18.5a3.5 3.5 0 0 1 7 0"/>';
+/* ---------- Fiche client (raccourci du menu : impression seule, aucune écriture en base) ---------- */
+var FC={c:"",p:""};
+function fcOpen(){FC={c:"",p:""};var bd=document.getElementById("fc-bd");if(!bd){bd=h("div",{id:"fc-bd",class:"pc-bd",onclick:fcClose});document.body.append(bd,h("div",{id:"fc-sheet",class:"pc-sheet",role:"dialog","aria-label":"Fiche client"}))}
+  bd.hidden=false;document.getElementById("fc-sheet").hidden=false;document.body.classList.add("pc-on");fcRender()}
+function fcClose(){var bd=document.getElementById("fc-bd"),sh=document.getElementById("fc-sheet");if(bd)bd.hidden=true;if(sh)sh.hidden=true;document.body.classList.remove("pc-on")}
+function fcRender(){var sh=document.getElementById("fc-sheet");if(!sh)return;sh.textContent="";
+  sh.append(h("div",{class:"pc-head"},h("strong",{text:"Fiche client"}),h("button",{class:"pc-x","aria-label":"Fermer",onclick:fcClose},"✕")));
+  sh.append(h("p",{class:"small muted",text:"Une fiche A4 par palette, avec le logo, le nom du client et la numérotation (1 / 3, 2 / 3…). Choisissez une préparation en cours ou saisissez le client directement."}));
+  var cIn=h("input",{class:"txt",maxlength:"40",autocomplete:"off",placeholder:"NOM DU CLIENT",autocapitalize:"characters","aria-label":"Nom du client",value:FC.c,oninput:function(e){upperIn(e.target);FC.c=e.target.value}});
+  var pIn=h("input",{inputmode:"numeric",pattern:"[0-9]*",autocomplete:"off",maxlength:"2",placeholder:"0","aria-label":"Nombre de palettes",value:FC.p,oninput:function(e){digitsOnly(e.target);FC.p=e.target.value}});
+  var pend=(S.preps||[]).filter(function(o){return o.status!=="shipped"&&!o.draft}).sort(function(x,y){return (x.num||0)-(y.num||0)});
+  if(pend.length){var sel=h("select",{"aria-label":"Préparation en cours",style:"font-size:17px",onchange:function(e){var o=pend[+e.target.value];if(!o)return;FC.c=(o.client||"").toUpperCase();FC.p=String(o.pal||palAuto(o));cIn.value=FC.c;pIn.value=FC.p;if(!FC.c)cIn.focus()}},
+      h("option",{value:""},"Choisir une préparation…"));
+    pend.forEach(function(o,i){sel.append(h("option",{value:String(i)},"N°"+o.num+(o.client?" · "+o.client:"")+" · "+(o.pal||palAuto(o))+" pal."))});
+    sh.append(h("label",{class:"f"},"Préparation en cours",sel))}
+  sh.append(h("div",{class:"palrow"},h("label",{class:"f"},"Client",cIn),h("label",{class:"f"},"Palettes",pIn)));
+  sh.append(h("div",{class:"ps-foot"},h("button",{class:"btn-main",onclick:function(e){var cl=cIn.value.trim().toUpperCase(),nb=Math.round(num(pIn.value));
+    if(!cl){toast("Renseignez le nom du client");cIn.focus();return}if(!(nb>0)){toast("Renseignez le nombre de palettes");pIn.focus();return}
+    printOrder({mk:palPdf,client:cl,pal:Math.min(nb,50),created:Date.now(),fname:"Fiche client "+cl.replace(/[\\/:*?"<>|]/g,"-")},e.currentTarget)}},"Imprimer les fiches client (A4)")))}
 var PS={sel:{},n:{}};
 function psOpen(){PS={sel:{},n:{}};var bd=document.getElementById("ps-bd");if(!bd){bd=h("div",{id:"ps-bd",class:"pc-bd",onclick:psClose});document.body.append(bd,h("div",{id:"ps-sheet",class:"pc-sheet",role:"dialog","aria-label":"Fiches palettes"}))}
   bd.hidden=false;document.getElementById("ps-sheet").hidden=false;document.body.classList.add("pc-on");psRender()}

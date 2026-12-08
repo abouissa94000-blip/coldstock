@@ -870,7 +870,9 @@ function vMatin(c){
   v.append(h("p",{class:"hyp",text:"Renseignez le nombre de pièces par référence, puis validez le comptage : le nombre de colis et d'étiquettes à éditer (étiq. DLC et étiq. pro à pro) est calculé automatiquement. Les comptages sont réinitialisés chaque jour."}));
   if(!S.products.length)return v;
   var sum=h("div",{class:"preview num calcbar","aria-live":"polite"});v.classList.add("hasbar");
-  var share=h("a",{class:"btn-wa",href:"#",target:"_blank",rel:"noopener"},"Partager sur WhatsApp");
+  var share=h("a",{class:"btn-wa",href:"#",target:"_blank",rel:"noopener",onclick:function(){if(share.getAttribute("aria-disabled")==="true")return;
+    /* message déjà construit dans le lien : on remet les comptages à zéro juste après l'envoi (stock non concerné) */
+    setTimeout(function(){S.calcResetPending=false;S.calcOpen=false;S.matin={};try{localStorage.removeItem("stockPalettes.calc")}catch(e){}if(S.tab==="calc")render();toast("Message envoyé : comptages remis à zéro")},400)}},"Partager sur WhatsApp");
   var rowsOut={};
   function colRaw(p){var q=M[p.id];return q&&perCar(p)?num(q.pcs)/perCar(p):0}
   function colOf(p){var q=M[p.id];return q&&q.ok?colRaw(p):0}

@@ -391,6 +391,89 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .ps-lot:not(:empty){padding:4px 0 10px 34px;border-bottom:1px solid var(--line)}.lot-x{background:transparent;color:var(--muted);width:40px;height:40px;min-height:0;padding:0;font-size:16px;flex:none}
 .lot-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.lot-add input{width:100%;box-sizing:border-box;min-height:48px}
 .palrow{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;margin-top:6px}.palrow input{width:100%;box-sizing:border-box}
+/* ===== Design system ColdStock (audit 19/12) : jetons communs + harmonisation. Charte inchangée : bandeau Misu, bleu nuit = actions, rouge = alertes, vert = WhatsApp. ===== */
+:root{
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;
+  --muted:#5d6878;--line:#e3e7ed;--sunk:#f2f4f7;
+  --shadow-1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --shadow-2:0 2px 4px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.10);
+  --ease:cubic-bezier(.2,.8,.2,1);--t-fast:.15s;--t-med:.22s;
+}
+:root[data-theme="dark"]{--muted:#b6aaa8;--shadow-1:0 1px 2px rgba(0,0,0,.3);--shadow-2:0 8px 24px rgba(0,0,0,.4)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--muted:#b6aaa8;--shadow-1:0 1px 2px rgba(0,0,0,.3);--shadow-2:0 8px 24px rgba(0,0,0,.4)}}
+/* Titres : une seule échelle, interligne resserré, même espace au-dessus partout */
+h2{font-size:clamp(20px,5.6vw,24px);line-height:1.1;margin:var(--sp-5) 0 var(--sp-3)}
+.view{gap:var(--sp-3)}
+.view>.seg.subtabs.top,.view>.seg.subtabs:first-child{margin-top:var(--sp-4)}
+.hyp{line-height:1.45;padding:2px 0 2px var(--sp-3);margin:0}
+/* Cartes : plus de carte dans la carte. Le bloc gamme devient un simple groupe, chaque référence est une carte */
+.card{border-radius:var(--r-lg);box-shadow:var(--shadow-1)}
+.card:has(>.flist),.card:has(>.mrow){background:transparent;border:0;box-shadow:none;padding:0}
+.fam-title,.card:has(>.mrow)>.prod-name{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:20px;letter-spacing:.04em;color:var(--fg);padding-bottom:var(--sp-1);border-bottom:2px solid #a50d09;align-self:start}
+.frow,.mrow{background:var(--surface);border:1px solid var(--line)!important;border-radius:var(--r-md)!important;box-shadow:var(--shadow-1)}
+@media (min-width:700px){.frow,.mrow{padding:var(--sp-3)}}
+/* Filtres de gamme = même composant que les onglets segmentés (rail gris, actif bleu nuit) */
+.chips.fam{background:var(--sunk);padding:4px;border-radius:var(--r-md);gap:4px}
+.chips.fam button{border:0;background:transparent;min-height:44px;border-radius:var(--r-sm);color:var(--muted)}
+.chips.fam button[aria-pressed="true"]{background:var(--brand);color:var(--brand-fg);box-shadow:var(--shadow-1)}
+.chips button{border-width:1.5px}
+/* Sélecteurs secondaires (Colis / Palette) : actif blanc en relief, pour laisser le bleu nuit à l'action */
+.unit{background:var(--sunk)}
+.unit button{color:var(--muted)}
+.unit button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow-1)}
+/* Boutons : libellés en casse de phrase, une seule action pleine par carte */
+.btn-ok{text-transform:none;letter-spacing:0;font-size:16px}
+.quick button.sq,button.sq{background:var(--sunk);color:var(--fg);font-weight:500}
+.quick button.sq:active{background:var(--line)}
+.btn-main,.addcmd{border-radius:var(--r-md);box-shadow:var(--shadow-1);min-height:54px;font-size:17px}
+.btn-ghost{border-radius:var(--r-md)}
+.btn-print,.btn-edit,.btn-wa{border-radius:var(--r-md)}
+/* Champs : bordure fine, focus net bleu nuit */
+input,select{border-width:1.5px;border-radius:var(--r-md);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(27,42,65,.15)}
+input::placeholder{color:#9aa3b0;font-size:.85em}
+label.f{color:var(--muted);font-weight:500}
+/* Données : chiffres alignés */
+.fline .fq,.lvals b,.stats b,.shtab .r,table.lab td{font-variant-numeric:tabular-nums}
+.fline .fres{font-size:14px}
+/* Bon de production, préparations, barres flottantes : même cadre fin + ombre */
+.sheet,.confirm,.order.draft{border-width:1.5px}
+.calcbar{border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-2)}
+.sticky{border-radius:var(--r-lg);box-shadow:var(--shadow-2)}
+/* Bandeau : bouton menu plus léger */
+header.top .hcalc{border-width:1.5px;border-radius:var(--r-md)}
+/* Barre du bas : onglet actif = pastille douce, sans bloc gris */
+nav.tabs button{border-radius:var(--r-md);font-weight:500}
+nav.tabs button[aria-current="page"]{background:transparent;font-weight:700}
+nav.tabs button:not(.plus) svg{padding:2px 14px;width:24px;height:24px;border-radius:14px;box-sizing:content-box;transition:background-color var(--t-med) var(--ease)}
+nav.tabs button[aria-current="page"]:not(.plus) svg{background:var(--in-soft)}
+/* Messages et fenêtres : apparition douce */
+.toast{background:var(--brand);color:#fff;border-radius:var(--r-md);box-shadow:var(--shadow-2)}
+.hm-menu{box-shadow:var(--shadow-2)}
+@media (prefers-reduced-motion:no-preference){
+  .toast:not([hidden]){animation:dsUp var(--t-med) var(--ease)}
+  .pc-sheet{animation:dsSheet .26s var(--ease)}
+  .hm-menu{animation:dsPop var(--t-fast) var(--ease);transform-origin:top right}
+  .calcbar .labwrap{animation:dsFade var(--t-med) var(--ease)}
+}
+@keyframes dsUp{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes dsSheet{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes dsPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes dsFade{from{opacity:0}to{opacity:1}}
+.fam-title,.card:has(>.mrow)>.prod-name{width:fit-content;justify-self:start}
+/* Fiche article : le nom prend toute la largeur (plus de nom coupé) */
+.pset:has(>label>#np-name),.pset:has(>label>input[id^="pn-"]){grid-template-columns:1fr}
+/* Historique : badge plus compact, texte prioritaire */
+.mv{padding:var(--sp-3) var(--sp-4);box-shadow:var(--shadow-1);border-radius:var(--r-md)}
+.pill{font-size:13px;min-width:0;padding:3px 8px;letter-spacing:.02em}
+.mv>.pill{align-self:start;margin-top:3px}
+.mv .sub{line-height:1.45}
+.btn-danger{border-radius:var(--r-sm)}
+/* Mode sombre : « Disponible » reste lisible (pas en rouge alerte) */
+:root[data-theme="dark"] .fline .fres.dispo{color:var(--fg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fline .fres.dispo{color:var(--fg)}}
+@media (min-width:700px){.flist,.card:has(>.mrow){row-gap:var(--sp-3);column-gap:var(--sp-4)}}
 </style>
 </head>
 <body>

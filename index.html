@@ -725,7 +725,7 @@ function fcRender(){var sh=document.getElementById("fc-sheet");if(!sh)return;sh.
     sh.append(h("label",{class:"f"},"Préparation en cours",sel))}
   sh.append(h("div",{class:"palrow"},h("label",{class:"f"},"Client",cIn),h("label",{class:"f"},"Palettes",pIn)));
   sh.append(lotRefBox(FC.lot,S.products));
-  sh.append(h("div",{class:"ps-foot"},h("button",{class:"btn-main",onclick:function(e){var cl=cIn.value.trim().toUpperCase(),nb=Math.round(num(pIn.value));
+  sh.append(h("div",{class:"ps-foot"},lotWaBtn(function(){return cIn},function(){return pIn},FC.lot),h("button",{class:"btn-main",onclick:function(e){var cl=cIn.value.trim().toUpperCase(),nb=Math.round(num(pIn.value));
     if(!cl){toast("Renseignez le nom du client");cIn.focus();return}if(!(nb>0)){toast("Renseignez le nombre de palettes");pIn.focus();return}
     printOrder({mk:palPdf,client:cl,pal:Math.min(nb,50),lots:lotGroups(FC.lot),created:Date.now(),fname:"Fiche client "+cl.replace(/[\\/:*?"<>|]/g,"-")},e.currentTarget)}},"Imprimer les fiches client (A4)")))}
 var PS={sel:{},n:{},lot:{}};
@@ -1117,6 +1117,13 @@ function lotRefBox(st,prods){var wrap=h("div",{class:"lotbox"});
     wrap.append(sel,h("div",{class:"lot-add"},inp,h("button",{class:"btn-ok",onclick:ok},"Valider")));
     if(focus)inp.focus()}
   draw();return wrap}
+/* Envoi WhatsApp du client et de ses numéros de lot (lecture seule, rien en base) */
+function lotWaBtn(cF,pF,st){return h("a",{class:"btn-wa",href:"#",target:"_blank",rel:"noopener",onclick:function(e){var cIn=cF(),pIn=pF(),cl=cIn.value.trim().toUpperCase(),nb=Math.round(num(pIn.value)),g=lotGroups(st);
+    if(!cl){e.preventDefault();toast("Renseignez le nom du client");cIn.focus();return}
+    if(!g.length){e.preventDefault();toast("Ajoutez au moins un numéro de lot");return}
+    var M=["*Fiche client – "+cl+"*",new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+(nb>0?" · "+nb+" palette"+(nb>1?"s":""):""),"","*Numéros de lot*"];
+    g.forEach(function(x){M.push("• "+x.pre+" : "+x.lots.join(", "))});
+    e.currentTarget.href="https://wa.me/?text="+encodeURIComponent(M.join("\n"));setTimeout(function(){toast("Numéros de lot envoyés")},50)}},"Envoyer les lots sur WhatsApp")}
 function lotGroups(st){var g=[],ix={},list=st.items.slice(),c=(st.cur||"").trim().toUpperCase();
   if(c&&st.pid){var p=S.products.filter(function(x){return x.id===st.pid})[0];if(p&&!list.some(function(it){return it.pid===p.id&&it.lot===c}))list.push({pid:p.id,name:p.name,lot:c})}
   list.forEach(function(it){if(ix[it.pid]==null){ix[it.pid]=g.length;g.push({pre:it.name.toUpperCase(),lots:[]})}g[ix[it.pid]].lots.push(it.lot)});return g}
@@ -1468,6 +1475,7 @@ function vPrep(c){
       box.append(h("div",{class:"palrow"},h("label",{class:"f"},"Client",cIn),h("label",{class:"f"},"Palettes",pIn)),
         h("span",{class:"small muted",text:"Calcul automatique : "+auto+" palette"+(auto>1?"s":"")+" (160 colis par palette). Modifiable."}),
         lotRefBox(PL,S.products.filter(function(p){return o.lines.some(function(l){return l.product===p.id})})),
+        lotWaBtn(function(){return cIn},function(){return pIn},PL),
         h("button",{class:"btn-print",onclick:function(e){var cl=cIn.value.trim().toUpperCase(),nb=Math.round(num(pIn.value));
           if(!cl){toast("Renseignez le nom du client");cIn.focus();return}if(!(nb>0)){toast("Renseignez le nombre de palettes");pIn.focus();return}
           printOrder({mk:palPdf,client:cl,pal:Math.min(nb,50),lots:lotGroups(PL),created:Date.now(),fname:"Fiche client "+cl.replace(/[\\/:*?"<>|]/g,"-")},e.currentTarget)}},"Imprimer les fiches client (A4)"))}

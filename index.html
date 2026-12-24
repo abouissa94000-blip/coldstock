@@ -703,11 +703,71 @@ function hmOpen(){if(document.getElementById("hm-menu")){hmClose();return}
   var b=document.getElementById("hcalc"),r=b.getBoundingClientRect();b.setAttribute("aria-expanded","true");
   var bd=h("div",{id:"hm-bd",class:"hm-bd",onclick:hmClose}),m=h("div",{id:"hm-menu",class:"hm-menu",role:"menu"});
   m.style.top=Math.round(r.bottom+8)+"px";m.style.right=Math.max(8,Math.round(window.innerWidth-r.right))+"px";
-  [["Calcul palette",HM_CALC,pcOpen],["Fiches palettes",HM_PRINT,psOpen],["Fiche client",HM_CLIENT,fcOpen]].forEach(function(it){
+  [["Calcul palette",HM_CALC,pcOpen],["Fiches palettes",HM_PRINT,psOpen],["Fiche client",HM_CLIENT,fcOpen],["Stock et mouvements",HM_LIST,smOpen]].forEach(function(it){
     var bt=h("button",{role:"menuitem",onclick:function(){hmClose();it[2]()}});var ic=document.createElementNS("http://www.w3.org/2000/svg","svg");ic.setAttribute("viewBox","0 0 24 24");ic.setAttribute("aria-hidden","true");ic.innerHTML=it[1];
     bt.append(ic,h("span",{text:it[0]}));m.append(bt)});
   document.body.append(bd,m)}
 var HM_CLIENT='<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><circle cx="12" cy="13" r="2"/><path d="M8.5 18.5a3.5 3.5 0 0 1 7 0"/>';
+var HM_LIST='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
+/* ---------- Impression de l'état des stocks et des mouvements (lecture seule, aucune écriture en base) ---------- */
+var SM={doc:"stock",per:"1"},SM_PER=[["1","Aujourd'hui"],["7","7 jours"],["30","30 jours"]];
+function smOpen(){var bd=document.getElementById("sm-bd");if(!bd){bd=h("div",{id:"sm-bd",class:"pc-bd",onclick:smClose});document.body.append(bd,h("div",{id:"sm-sheet",class:"pc-sheet",role:"dialog","aria-label":"Stock et mouvements"}))}
+  bd.hidden=false;document.getElementById("sm-sheet").hidden=false;document.body.classList.add("pc-on");smRender()}
+function smClose(){var bd=document.getElementById("sm-bd"),sh=document.getElementById("sm-sheet");if(bd)bd.hidden=true;if(sh)sh.hidden=true;document.body.classList.remove("pc-on")}
+function smMoves(c){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(+SM.per-1));var from=d.getTime();
+  return {from:from,list:c.sorted.filter(function(m){return m.at>=from}).reverse()}}
+function smRender(){var sh=document.getElementById("sm-sheet");if(!sh)return;var c=compute(),mv=SM.doc==="mv";sh.textContent="";
+  function seg(cls,lab,opts,key){var g=h("div",{class:cls,role:"group","aria-label":lab});
+    opts.forEach(function(t){g.append(h("button",{"aria-pressed":SM[key]===t[0]?"true":"false",onclick:function(){SM[key]=t[0];smRender()}},t[1]))});return g}
+  sh.append(h("div",{class:"pc-head"},h("strong",{text:"Stock et mouvements"}),h("button",{class:"pc-x","aria-label":"Fermer",onclick:smClose},"✕")));
+  sh.append(seg("seg two subtabs","Document à imprimer",[["stock","État des stocks"],["mv","Mouvements"]],"doc"));
+  var M=mv?smMoves(c):null,nb=mv?M.list.length:S.products.length;
+  if(mv)sh.append(h("div",{class:"f"},"Période",seg("seg subtabs","Période",SM_PER,"per")));
+  sh.append(h("p",{class:"small muted",text:mv?"Réceptions, expéditions et inventaires de la période, avec le stock après chaque mouvement.":"Toutes les références par gamme : colis, pièces, palettes et quantités réservées."}));
+  sh.append(h("div",{class:"ps-foot"},h("div",{class:"num",style:"font-weight:700;text-align:center",text:n(nb)+(mv?" mouvement"+(nb>1?"s":""):" référence"+(nb>1?"s":""))}),
+    h("button",{class:"btn-main",disabled:nb?null:true,onclick:function(e){var c2=compute(),M2=mv?smMoves(c2):null;
+      printOrder(mv?{mk:movesPdf,c:c2,list:M2.list,from:M2.from,created:Date.now(),fname:"Mouvements de stock"}:{mk:statePdf,c:c2,created:Date.now(),fname:"Stock"},e.currentTarget)}},mv?"Imprimer les mouvements (A4)":"Imprimer l'état des stocks (A4)")))}
+/* gabarit A4 commun : en-tête logo + titre, saut de page avec rappel des colonnes, pagination */
+function listDoc(title,sub,cols){
+  var D={doc:new window.jspdf.jsPDF({unit:"mm",format:"a4"}),M:15,W:210,y:18},doc=D.doc,red=[174,6,5];
+  D.T=function(s,x,opt,dy){doc.text(pdfTxt(String(s).replace(/−/g,"-")),x,D.y+(dy||0),opt||{})};
+  D.font=function(b,z,col){doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(z);var k=col||[30,30,30];doc.setTextColor(k[0],k[1],k[2])};
+  D.head=function(){doc.setFillColor(251,234,233);doc.rect(D.M,D.y-5,D.W-2*D.M,7.5,"F");D.font(1,9.5);cols.forEach(function(k){D.T(k[0],k[1],k[2]?{align:"right"}:{})});D.y+=8};
+  D.room=function(need){if(D.y+need>280){doc.addPage();D.y=20;D.head();return true}return false};
+  D.line=function(dy){doc.setDrawColor(220,220,220);doc.line(D.M,D.y+dy,D.W-D.M,D.y+dy)};
+  D.fit=function(s,w){s=pdfTxt(s);if(doc.getTextWidth(s)<=w)return s;while(s&&doc.getTextWidth(s+"...")>w)s=s.slice(0,-1);return s+"..."};
+  D.end=function(){var k=doc.getNumberOfPages();for(var i=1;i<=k;i++){doc.setPage(i);D.y=290;D.font(0,8,[120,120,120]);D.T("ColdStock by Misu",D.M);D.T("Page "+i+" / "+k,D.W-D.M,{align:"right"})}return doc.output("blob")};
+  D.red=red;
+  try{doc.addImage(LOGO_JPG,"JPEG",D.W-D.M-46,9,46,23.5)}catch(e){}
+  D.y=19;D.font(1,18,red);D.T(title,D.M);D.y=26;D.font(0,10);sub.forEach(function(t){D.T(t,D.M);D.y+=5.5});D.y=42;
+  return D}
+function addQty(t,colis,p){var s=split(Math.abs(colis),p);t.full+=s.colisWhole;t.rest+=s.pcs}
+function statePdf(o){var c=o.c,RES=reservedPcs(),R=193,all={full:0,rest:0};
+  var D=listDoc("ÉTAT DES STOCKS",["Le "+longFr(o.created)],[["Référence",17],["Stock",108,1],["Soit en palettes",156,1],["Réservé",R,1]]);
+  D.head();
+  families().forEach(function(f){var list=S.products.filter(function(p){return famOf(p)===f}).sort(function(a,b){return (a.order||0)-(b.order||0)}),t={full:0,rest:0};if(!list.length)return;
+    D.room(22);D.font(1,11,D.red);D.T(f.toUpperCase(),15,null,.5);D.y+=6.5;
+    list.forEach(function(p){D.room(8);var col=c.stock[p.id]||0,pcs=stockPcs(c,p),q=stockMain(col,p),zero=Math.abs(col)<1e-9;if(col>0)addQty(t,col,p);
+      D.font(0,10);D.T(D.fit(p.name,55),17);
+      if(zero){D.font(1,10,D.red);D.T("Rupture",108,{align:"right"})}else{D.font(1,10,col<0?D.red:null);D.T(q[0],108,{align:"right"})}
+      D.font(0,10);D.T(q[1]||"-",156,{align:"right"});D.T(RES[p.id]?pcsTxt(RES[p.id],p).replace(/pièce/,"pce"):"-",R,{align:"right"});
+      D.line(2);D.y+=6.6});
+    D.font(1,10);D.T("Total "+f,17);D.T(colRestTxt(t.full,t.rest).replace(/pièce/,"pce"),108,{align:"right"});D.y+=8.5;all.full+=t.full;all.rest+=t.rest});
+  D.room(12);D.doc.setDrawColor(174,6,5);D.doc.setLineWidth(.6);D.doc.line(15,D.y-4,195,D.y-4);D.doc.setLineWidth(.2);D.y+=2;D.font(1,12);D.T("TOTAL GÉNÉRAL",17);D.T(colRestTxt(all.full,all.rest).replace(/pièce/,"pce"),108,{align:"right"});
+  return D.end()}
+function movesPdf(o){var c=o.c,R=193,day=null,tot={"in":{full:0,rest:0,n:0},out:{full:0,rest:0,n:0},inv:{n:0}},LAB={"in":["Réception","+ "],out:["Expédition","- "],inv:["Inventaire","= "]};
+  function dd(ms){return new Date(ms).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"})}
+  var a=dd(o.from),b=dd(o.created),D=listDoc("MOUVEMENTS DE STOCK",[a===b?"Journée du "+a:"Du "+a+" au "+b,"Imprimé le "+longFr(o.created)],[["Heure",17],["Mouvement",33],["Référence",60],["Quantité",147,1],["Stock après",R,1]]);
+  D.head();
+  o.list.forEach(function(m){var p=prodById(m.product)||{name:"Référence supprimée"},L=LAB[m.type]||["?",""],d=new Date(m.at),k=dd(m.at),t=tot[m.type];
+    if(k!==day){D.room(18);day=k;D.y+=1;D.font(1,11,D.red);var s=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});D.T(s.charAt(0).toUpperCase()+s.slice(1),15);D.y+=6.5}
+    D.room(8);if(t){t.n++;if(t.rest!=null)addQty(t,m.colis,p)}
+    D.font(0,10);D.T(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),17);D.T(L[0],33);D.T(D.fit(p.name,53),60);
+    D.font(1,10);D.T(L[1]+stockMain(m.colis,p)[0],147,{align:"right"});D.font(0,10);D.T(stockMain(c.after[m.id],p)[0],R,{align:"right"});D.line(2);D.y+=6.6});
+  D.room(26);D.y+=5;D.doc.setDrawColor(174,6,5);D.doc.setLineWidth(.6);D.doc.line(15,D.y-6,195,D.y-6);D.doc.setLineWidth(.2);
+  [["in","Total réceptions"],["out","Total expéditions"]].forEach(function(x){var t=tot[x[0]];D.font(1,11);D.T(x[1]+" ("+t.n+")",17);D.T(colRestTxt(t.full,t.rest).replace(/pièce/,"pce"),147,{align:"right"});D.y+=6.5});
+  if(tot.inv.n){D.font(0,10);D.T("Inventaires : "+tot.inv.n,17)}
+  return D.end()}
 /* ---------- Fiche client (raccourci du menu : impression seule, aucune écriture en base) ---------- */
 var FC={c:"",p:"",lot:{items:[],pid:"",cur:""}};
 function fcOpen(){FC={c:"",p:"",lot:{items:[],pid:"",cur:""}};var bd=document.getElementById("fc-bd");if(!bd){bd=h("div",{id:"fc-bd",class:"pc-bd",onclick:fcClose});document.body.append(bd,h("div",{id:"fc-sheet",class:"pc-sheet",role:"dialog","aria-label":"Fiche client"}))}
